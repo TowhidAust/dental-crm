@@ -25,4 +25,21 @@ describe('App', () => {
     expect(compiled.querySelector('app-main-layout app-navbar')).toBeTruthy();
     expect(compiled.querySelector('app-main-layout main app-dashboard')).toBeTruthy();
   });
+
+  it.each([
+    ['/appointments', 'app-appointments'],
+    ['/patients', 'app-patients'],
+    ['/clinical-records', 'app-clinical-records'],
+    ['/billing', 'app-billing'],
+    ['/prescriptions', 'app-prescriptions'],
+    ['/reports/revenue', 'app-revenue-report'],
+    ['/reports/appointments', 'app-appointments-report'],
+    ['/inventory/stock', 'app-stock'],
+    ['/inventory/suppliers', 'app-suppliers'],
+    ['/settings', 'app-settings'],
+  ])('should show the page for %s inside the main layout', async (url, selector) => {
+    const harness = await RouterTestingHarness.create(url);
+    const compiled = harness.fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector(`app-main-layout main ${selector}`)).toBeTruthy();
+  });
 });
