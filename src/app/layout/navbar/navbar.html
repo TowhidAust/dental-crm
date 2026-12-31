@@ -1,0 +1,37 @@
+<header class="flex h-24 items-center justify-between gap-6 border-b border-line bg-surface px-10">
+  <!-- Search -->
+  <div class="relative w-full max-w-xl" role="search">
+    <ng-icon [svg]="icons.search" color="var(--muted)" size="26" class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2" aria-hidden="true" />
+    <input type="search" aria-label="Search patients and appointments" placeholder="Search patients, appointments..."
+      class="h-12 w-full rounded-lg border border-line bg-field pr-4 pl-14 text-content placeholder:text-muted focus:border-blue-500 focus:bg-surface focus:outline-none" />
+  </div>
+
+  <div class="flex shrink-0 items-center gap-6">
+    <!-- Theme switch: both icons are rendered and CSS shows the right one, so it is correct before Angular starts -->
+    <button type="button" (click)="theme.toggle()" aria-label="Dark mode" [attr.aria-pressed]="theme.isDark()"
+      class="cursor-pointer rounded-full p-2 text-content hover:bg-hover">
+      <span class="block dark:hidden"><ng-icon [svg]="icons.darkMode" size="28" class="block" aria-hidden="true" /></span>
+      <span class="hidden dark:block"><ng-icon [svg]="icons.lightMode" size="28" class="block" aria-hidden="true" /></span>
+    </button>
+
+    <!-- Notifications -->
+    <button type="button" [attr.aria-label]="notificationCount + ' notifications'"
+      class="relative cursor-pointer rounded-full p-2 text-content hover:bg-hover">
+      <ng-icon [svg]="icons.notifications" size="30" class="block" aria-hidden="true" />
+      <span
+        class="absolute top-0 right-0 flex size-5 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white">{{
+        notificationCount }}</span>
+    </button>
+
+    <!-- Profile -->
+    <button type="button" class="flex cursor-pointer items-center gap-3 rounded-lg p-1 text-left hover:bg-hover">
+      <span class="flex size-12 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-700 dark:bg-blue-900 dark:text-blue-100"
+        aria-hidden="true">{{ user.initials }}</span>
+      <span>
+        <span class="block font-semibold text-content">{{ user.name }}</span>
+        <span class="block text-sm text-muted">{{ user.role }}</span>
+      </span>
+      <ng-icon [svg]="icons.expand" color="var(--muted)" size="24" class="self-start" aria-hidden="true" />
+    </button>
+  </div>
+</header>
