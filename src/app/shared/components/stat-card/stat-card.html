@@ -1,0 +1,37 @@
+<article class="flex h-full rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-5">
+  <div class="flex items-center gap-4">
+    <span
+      class="flex size-14 shrink-0 items-center justify-center rounded-xl"
+      [class]="toneClass()"
+      aria-hidden="true"
+    >
+      <ng-icon [svg]="icon()" size="28" class="block" />
+    </span>
+
+    <div class="min-w-0">
+      <p class="text-2xl leading-tight font-bold whitespace-nowrap text-content">
+        {{ prefix() }}{{ value() | number }}
+      </p>
+      <p class="mt-0.5 text-sm text-muted">{{ label() }}</p>
+
+      @if (change() !== undefined) {
+        <p
+          class="mt-2 flex items-center gap-1 text-xs font-semibold"
+          [class]="
+            isUp() ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
+          "
+        >
+          <ng-icon
+            [svg]="isUp() ? arrowUp : arrowDown"
+            size="16"
+            class="block"
+            aria-hidden="true"
+          />
+          <span class="sr-only">{{ isUp() ? 'Up' : 'Down' }}</span>
+          {{ absChange() }}%
+          <span class="sr-only">from the previous period</span>
+        </p>
+      }
+    </div>
+  </div>
+</article>

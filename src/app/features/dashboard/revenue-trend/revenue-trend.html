@@ -1,0 +1,41 @@
+<app-panel title="Revenue Trend" [icon]="icon">
+  <!-- Legend -->
+  <ul panelAction class="flex items-center gap-4 text-sm text-muted">
+    @for (item of legend; track item.name) {
+      <li class="flex items-center gap-2">
+        <span
+          class="block w-5 border-t-[3px]"
+          [class.border-dashed]="item.dashed"
+          [style.border-color]="item.color"
+          aria-hidden="true"
+        ></span>
+        {{ item.name }}
+      </li>
+    }
+  </ul>
+
+  <!-- Totals -->
+  <div class="mb-4 flex flex-wrap items-baseline gap-x-6 gap-y-1">
+    <p>
+      <span class="text-2xl font-bold text-content">৳ {{ totalCollected() | number }}</span>
+      <span class="ml-2 text-sm text-muted">collected{{ period() ? ' in ' + period() : '' }}</span>
+    </p>
+    <p class="text-sm text-muted">
+      Collection rate
+      <span class="font-semibold text-content">{{ collectionRate() }}%</span>
+    </p>
+  </div>
+
+  @defer (on viewport) {
+    <app-line-chart
+      [labels]="data().labels"
+      [series]="series()"
+      [formatTick]="formatTick"
+      [formatValue]="formatValue"
+      ariaLabel="Revenue collected and billed per month"
+      class="h-64 sm:h-72"
+    />
+  } @placeholder {
+    <div class="h-64 sm:h-72"></div>
+  }
+</app-panel>

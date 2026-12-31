@@ -1,0 +1,47 @@
+<app-panel title="Low Stock Alerts" [icon]="icon" class="h-full">
+  <app-view-all-link panelAction link="/inventory/stock" />
+
+  <!-- Summary -->
+  <p class="mb-4 text-sm text-muted">
+    <span class="text-2xl font-bold text-content">{{ items().length }}</span>
+    <span class="ml-2">{{ items().length === 1 ? 'item needs' : 'items need' }} reordering</span>
+    @if (outOfStock()) {
+      ·
+      <span class="font-semibold whitespace-nowrap text-red-600 dark:text-red-400"
+        >{{ outOfStock() }} out of stock</span
+      >
+    }
+  </p>
+
+  <ul class="@container divide-y divide-line border-t border-line">
+    @for (item of sorted(); track item.id) {
+      @let state = status(item);
+      <li
+        appListItem
+        [heading]="item.name"
+        [detail]="item.category"
+        [icon]="item.icon"
+        [tone]="state.tone"
+      >
+        <div class="w-32">
+          <p class="mb-1.5 text-sm whitespace-nowrap text-content">
+            <span class="font-semibold">{{ item.quantity }}</span>
+            <span class="text-muted"> / {{ item.reorderLevel }} {{ item.unit }}</span>
+          </p>
+          <app-progress-bar
+            [value]="item.quantity"
+            [max]="item.reorderLevel"
+            [tone]="state.tone"
+            [label]="item.name + ' stock against its reorder level'"
+            class="h-1.5"
+          />
+        </div>
+        <app-badge [tone]="state.tone" class="@lg:w-28 @lg:justify-center">{{
+          state.label
+        }}</app-badge>
+      </li>
+    } @empty {
+      <li class="py-8 text-center text-sm text-muted">All items are well stocked.</li>
+    }
+  </ul>
+</app-panel>

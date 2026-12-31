@@ -1,8 +1,18 @@
-<aside
-  class="sticky top-0 flex h-screen w-72 flex-col overflow-y-auto border-r border-line bg-sidebar px-5 py-7 text-sidebar-text">
+<!-- Backdrop behind the drawer on narrow screens -->
+@if (state.drawerOpen()) {
+  <div class="fixed inset-0 z-30 bg-slate-950/50 lg:hidden" (click)="state.closeDrawer()" aria-hidden="true"></div>
+}
+
+<!--
+  Narrow screens: a drawer that slides in from the left, hidden until opened.
+  Wide screens: part of the page, 18rem wide, or 5rem with icons only when collapsed.
+-->
+<aside id="app-sidebar"
+  class="fixed inset-y-0 left-0 z-40 flex h-dvh w-72 flex-col overflow-x-hidden overflow-y-auto border-r border-line bg-sidebar px-5 py-7 text-sidebar-text transition-[translate,width,padding,visibility] duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 collapsed:w-20 collapsed:px-3"
+  [class]="state.drawerOpen() ? 'translate-x-0 shadow-2xl lg:shadow-none' : 'max-lg:invisible max-lg:-translate-x-full'">
   <!-- Brand -->
-  <div class="mb-10 flex items-center gap-3 px-3">
-    <svg viewBox="0 0 24 24" class="size-12 shrink-0" aria-hidden="true">
+  <div class="mb-10 flex items-center gap-3 lg:px-3 collapsed:justify-center collapsed:px-0">
+    <svg viewBox="0 0 24 24" class="size-12 shrink-0 collapsed:size-10" aria-hidden="true">
       <defs>
         <linearGradient id="brand-tooth" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stop-color="#6aa5ff" />
@@ -11,10 +21,14 @@
       </defs>
       <path [attr.d]="toothPath" fill="url(#brand-tooth)" stroke="#dbe8ff" stroke-width="1" />
     </svg>
-    <div>
-      <div class="text-xl leading-tight font-bold text-sidebar-strong">DentalCare</div>
-      <div class="text-sm">Clinic Manager</div>
+    <div class="min-w-0 flex-1 collapsed:hidden">
+      <div class="text-xl leading-tight font-bold whitespace-nowrap text-sidebar-strong">DentalCare</div>
+      <div class="text-sm whitespace-nowrap">Clinic Manager</div>
     </div>
+    <button type="button" (click)="state.closeDrawer()" aria-label="Close menu"
+      class="-mr-2 shrink-0 cursor-pointer rounded-full p-2 hover:bg-sidebar-hover hover:text-sidebar-strong lg:hidden">
+      <ng-icon [svg]="closeIcon" size="24" class="block" aria-hidden="true" />
+    </button>
   </div>
 
   <!-- Menu -->
@@ -24,33 +38,36 @@
       <li>
         @if (item.children; as children) {
         <button type="button" (click)="toggleMenu(item.label)" [attr.aria-expanded]="openMenu() === item.label"
-          class="flex w-full cursor-pointer items-center gap-4 rounded-lg px-4 py-3 text-left hover:bg-sidebar-hover hover:text-sidebar-strong">
+          [attr.title]="state.collapsed() ? item.label : null"
+          class="flex w-full cursor-pointer items-center gap-4 rounded-lg px-4 py-3 text-left hover:bg-sidebar-hover hover:text-sidebar-strong collapsed:justify-center collapsed:px-0">
           <ng-icon [svg]="item.icon" size="24" class="shrink-0" aria-hidden="true" />
-          <span class="flex-1">{{ item.label }}</span>
-          <ng-icon [svg]="expandIcon" size="24" class="shrink-0 transition-transform"
-            [class.rotate-180]="openMenu() === item.label" aria-hidden="true" />
+          <span class="flex-1 whitespace-nowrap collapsed:sr-only">{{ item.label }}</span>
+          <span class="flex shrink-0 collapsed:hidden" aria-hidden="true">
+            <ng-icon [svg]="expandIcon" size="24" class="block transition-transform"
+              [class.rotate-180]="openMenu() === item.label" />
+          </span>
         </button>
         @if (openMenu() === item.label) {
-        <ul class="mt-1 space-y-1 pl-14">
+        <ul class="mt-1 space-y-1 pl-14 collapsed:hidden">
           @for (child of children; track child.link) {
           <li>
             <a [routerLink]="child.link" routerLinkActive="font-semibold text-sidebar-active-text!"
               ariaCurrentWhenActive="page"
-              class="block rounded-lg px-3 py-2 text-sm hover:bg-sidebar-hover hover:text-sidebar-strong">{{ child.label
-              }}</a>
+              class="block rounded-lg px-3 py-2 text-sm whitespace-nowrap hover:bg-sidebar-hover hover:text-sidebar-strong">{{
+              child.label }}</a>
           </li>
           }
         </ul>
         }
         } @else {
         <a [routerLink]="item.link" routerLinkActive="bg-sidebar-active! font-semibold text-sidebar-active-text!"
-          ariaCurrentWhenActive="page"
-          class="flex items-center gap-4 rounded-lg px-4 py-3 hover:bg-sidebar-hover hover:text-sidebar-strong">
+          ariaCurrentWhenActive="page" [attr.title]="state.collapsed() ? item.label : null"
+          class="relative flex items-center gap-4 rounded-lg px-4 py-3 hover:bg-sidebar-hover hover:text-sidebar-strong collapsed:justify-center collapsed:px-0">
           <ng-icon [svg]="item.icon" size="24" class="shrink-0" aria-hidden="true" />
-          <span class="flex-1">{{ item.label }}</span>
+          <span class="flex-1 whitespace-nowrap collapsed:sr-only">{{ item.label }}</span>
           @if (item.badge) {
           <span
-            class="flex size-6 items-center justify-center rounded-full bg-[#5583ee] text-xs font-bold text-white">{{
+            class="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#5583ee] text-xs font-bold text-white collapsed:absolute collapsed:top-0.5 collapsed:right-1 collapsed:size-5">{{
             item.badge }}</span>
           }
         </a>
@@ -62,7 +79,7 @@
 
   <!-- Upgrade card -->
   <div
-    class="mt-10 shrink-0 rounded-xl bg-linear-to-b from-blue-50 to-blue-100 px-4 py-5 text-center text-sidebar-strong dark:from-[#263358] dark:to-[#2d3b73]">
+    class="mt-10 shrink-0 rounded-xl bg-linear-to-b from-blue-50 to-blue-100 px-4 py-5 text-center text-sidebar-strong collapsed:hidden dark:from-[#263358] dark:to-[#2d3b73]">
     <svg viewBox="0 0 64 28" class="mx-auto mb-3 h-20" aria-hidden="true">
       <path [attr.d]="toothPath" transform="translate(20 2)" class="fill-blue-500 dark:fill-[#e6eeff]" />
       <g class="fill-amber-400 dark:fill-[#d9d6b0]">
@@ -82,5 +99,5 @@
     </button>
   </div>
 
-  <div class="mt-auto px-4 pt-6 text-sm">v1.0.0</div>
+  <div class="mt-auto px-4 pt-6 text-sm collapsed:px-0 collapsed:text-center collapsed:text-xs">v1.0.0</div>
 </aside>

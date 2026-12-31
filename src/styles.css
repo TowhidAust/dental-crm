@@ -1,10 +1,21 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
-@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/inter';
+/* Bengali text and the taka sign (৳), which Inter does not have. Loaded only when used. */
+@import '@fontsource-variable/noto-sans-bengali';
 
 /* `dark:` classes follow the .dark class on <html>, not the OS setting directly. */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* `collapsed:` classes apply when the sidebar is collapsed, on wide screens only (see sidebar-state.ts). */
+@custom-variant collapsed {
+  @media (width >= 64rem) {
+    &:where(.sidebar-collapsed, .sidebar-collapsed *) {
+      @slot;
+    }
+  }
+}
 
 /*
  * App colours. Each one becomes a Tailwind colour, e.g. bg-surface or text-muted,
@@ -44,10 +55,12 @@
   --sidebar-active-text: #ffffff;
 }
 
-/* App font. Tailwind uses --font-sans as the default for the whole page. */
+/*
+ * App font. Tailwind uses --font-sans as the default for the whole page.
+ * Characters Inter lacks, such as ৳ and Bangla, fall through to Noto Sans Bengali.
+ */
 @theme {
-  --font-sans: 'JetBrains Mono Variable', ui-monospace, monospace;
-  --font-mono: var(--font-sans);
+  --font-sans: 'Inter Variable', 'Noto Sans Bengali Variable', ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme inline {
@@ -70,5 +83,7 @@
   body {
     background-color: var(--page);
     color: var(--content);
+    /* Digits all the same width, so amounts, counts and times line up. */
+    font-variant-numeric: tabular-nums;
   }
 }
