@@ -6,28 +6,7 @@
       <p class="mt-1 text-sm text-muted sm:text-base">Welcome back, {{ userName }}!</p>
     </div>
 
-    <!-- Date range: opens a picker once filtering exists -->
-    <button
-      type="button"
-      aria-label="Date range"
-      class="flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 text-sm font-medium sm:px-4 sm:py-3 text-content shadow-sm hover:bg-hover"
-    >
-      <ng-icon
-        [svg]="icons.calendar"
-        size="22"
-        class="block"
-        color="var(--muted)"
-        aria-hidden="true"
-      />
-      {{ dateRange }}
-      <ng-icon
-        [svg]="icons.expand"
-        size="22"
-        class="block"
-        color="var(--muted)"
-        aria-hidden="true"
-      />
-    </button>
+    <app-date-range-button [range]="dateRange" />
   </header>
 
   <section

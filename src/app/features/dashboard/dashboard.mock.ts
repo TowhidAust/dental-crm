@@ -9,25 +9,15 @@ import {
   matMedicationRound,
   matVaccinesRound,
 } from '@ng-icons/material-icons/round';
-import { StatCardTone } from '../../shared/components/stat-card/stat-card';
+import { StatCardData } from '../../shared/components/stat-card/stat-card';
 import { StockItem } from './low-stock/low-stock';
 import { PendingPayment } from './pending-payments/pending-payments';
 import { RevenueTrendData } from './revenue-trend/revenue-trend';
 import { TodaySummary } from './today-overview/today-overview';
 import { UpcomingAppointment } from './upcoming-appointments/upcoming-appointments';
 
-export interface DashboardStat {
-  label: string;
-  value: number;
-  icon: string;
-  tone: StatCardTone;
-  /** Percent change from the previous period. */
-  change: number;
-  prefix?: string;
-}
-
 /** Placeholder figures until the dashboard API exists. */
-export const DASHBOARD_STATS: DashboardStat[] = [
+export const DASHBOARD_STATS: StatCardData[] = [
   {
     label: 'Total Appointments',
     value: 245,

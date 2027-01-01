@@ -1,0 +1,51 @@
+<nav
+  [attr.aria-label]="label()"
+  class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 text-sm"
+>
+  <p class="text-muted" aria-live="polite">Showing {{ from() }}–{{ to() }} of {{ total() }}</p>
+
+  <div class="flex items-center gap-1.5">
+    <button
+      type="button"
+      aria-label="Previous page"
+      [disabled]="page() <= 1"
+      (click)="page.set(page() - 1)"
+      class="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-line text-content hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+    >
+      <ng-icon [svg]="icons.previous" size="20" class="block" aria-hidden="true" />
+    </button>
+
+    <span class="px-2 whitespace-nowrap text-content @xl:hidden">
+      Page {{ page() }} of {{ pageCount() }}
+    </span>
+
+    <div class="hidden items-center gap-1.5 @xl:flex">
+      @for (slot of slots(); track $index) {
+        @if (slot === null) {
+          <span class="w-9 text-center text-muted" aria-hidden="true">…</span>
+        } @else {
+          <button
+            type="button"
+            [attr.aria-label]="'Page ' + slot"
+            [attr.aria-current]="slot === page() ? 'page' : null"
+            (click)="page.set(slot)"
+            class="flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-lg px-2 font-medium"
+            [class]="slot === page() ? 'bg-blue-600 text-white' : 'text-content hover:bg-hover'"
+          >
+            {{ slot }}
+          </button>
+        }
+      }
+    </div>
+
+    <button
+      type="button"
+      aria-label="Next page"
+      [disabled]="page() >= pageCount()"
+      (click)="page.set(page() + 1)"
+      class="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-line text-content hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+    >
+      <ng-icon [svg]="icons.next" size="20" class="block" aria-hidden="true" />
+    </button>
+  </div>
+</nav>

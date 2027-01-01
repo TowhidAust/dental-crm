@@ -15,6 +15,7 @@ import {
   matSettingsRound,
 } from '@ng-icons/material-icons/round';
 import { SidebarState } from '../../core/layout/sidebar-state';
+import { TOOTH_PATH } from '../../shared/tooth-icon';
 
 interface MenuItem {
   label: string;
@@ -48,8 +49,7 @@ export class Sidebar {
     inject(DestroyRef).onDestroy(() => subscription.unsubscribe());
   }
 
-  protected readonly toothPath =
-    'M7.2 2.5C4.3 2.5 2.5 4.8 2.5 7.6c0 2.3.9 3.8 1.5 5.6.6 1.9.6 4 1.1 5.9.4 1.5 1 2.4 1.9 2.4 1.2 0 1.6-1.4 1.9-3 .4-2 .9-3.9 3.1-3.9s2.7 1.9 3.1 3.9c.3 1.6.7 3 1.9 3 .9 0 1.5-.9 1.9-2.4.5-1.9.5-4 1.1-5.9.6-1.8 1.5-3.3 1.5-5.6 0-2.8-1.8-5.1-4.7-5.1-1.9 0-3.1 1-4.8 1s-2.9-1-4.8-1Z';
+  protected readonly toothPath = TOOTH_PATH;
 
   protected readonly menuItems: MenuItem[] = [
     {

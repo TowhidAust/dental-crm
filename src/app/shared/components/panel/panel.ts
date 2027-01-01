@@ -26,7 +26,7 @@ let nextId = 0;
             <ng-icon
               [svg]="icon"
               size="26"
-              class="block text-blue-600 dark:text-blue-400"
+              class="block text-blue-600! dark:text-blue-400!"
               aria-hidden="true"
             />
           }

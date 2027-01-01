@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NgIcon } from '@ng-icons/core';
-import { matDateRangeRound, matExpandMoreRound } from '@ng-icons/material-icons/round';
 import { BarChart } from '../../shared/components/bar-chart/bar-chart';
+import { DateRangeButton } from '../../shared/components/date-range-button/date-range-button';
 import { Panel } from '../../shared/components/panel/panel';
 import { StatCard } from '../../shared/components/stat-card/stat-card';
 import {
@@ -23,8 +22,8 @@ import { UpcomingAppointments } from './upcoming-appointments/upcoming-appointme
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     BarChart,
+    DateRangeButton,
     LowStock,
-    NgIcon,
     Panel,
     PendingPayments,
     RevenueTrend,
@@ -37,8 +36,6 @@ import { UpcomingAppointments } from './upcoming-appointments/upcoming-appointme
   templateUrl: './dashboard.html',
 })
 export class Dashboard {
-  protected readonly icons = { calendar: matDateRangeRound, expand: matExpandMoreRound };
-
   // Placeholder data until login and the dashboard API exist.
   protected readonly userName = 'Dr. Towhidul Islam';
   protected readonly dateRange = 'Dec 1 – Dec 31, 2026';

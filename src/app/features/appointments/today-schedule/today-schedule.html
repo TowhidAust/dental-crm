@@ -1,0 +1,44 @@
+<app-panel title="Today’s Schedule" [icon]="icons.header" class="h-full">
+  <app-view-all-link panelAction link="/appointments" />
+
+  <ul class="@container divide-y divide-line border-t border-line">
+    @for (appointment of appointments(); track appointment.id) {
+      <li
+        appListItem
+        [compact]="true"
+        [heading]="appointment.patientName"
+        [detail]="appointment.treatment"
+        [tone]="avatarTones[(appointment.id - 1) % avatarTones.length]"
+      >
+        <time
+          listItemLeading
+          [attr.datetime]="appointment.time.toISOString()"
+          class="w-16 shrink-0 text-[13px] font-medium whitespace-nowrap text-content"
+        >
+          {{ appointment.time | date: 'hh:mm a' }}
+        </time>
+        <app-badge [tone]="status[appointment.status].tone" class="px-2! py-0.5! text-[11px]!">
+          {{ status[appointment.status].label }}
+        </app-badge>
+      </li>
+    } @empty {
+      <li class="py-8 text-center text-sm text-muted">No appointments today.</li>
+    }
+  </ul>
+
+  @if (next(); as next) {
+    <div class="mt-auto pt-4">
+      <div
+        class="flex items-center gap-3 rounded-xl bg-blue-100 px-3 py-2.5 text-blue-800 dark:bg-blue-500/15 dark:text-blue-200"
+      >
+        <ng-icon [svg]="icons.next" size="22" class="block shrink-0" aria-hidden="true" />
+        <div class="min-w-0">
+          <p class="text-sm font-semibold">Next Appointment</p>
+          <p class="text-[13px]">
+            {{ next.patientName }} • {{ next.time | date: 'hh:mm a' }}, Today
+          </p>
+        </div>
+      </div>
+    </div>
+  }
+</app-panel>

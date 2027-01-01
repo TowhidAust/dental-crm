@@ -1,13 +1,12 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { matCalendarMonthRound } from '@ng-icons/material-icons/round';
+import { APPOINTMENT_STATUS, AppointmentStatus } from '../../../shared/appointment-status';
 import { Badge } from '../../../shared/components/badge/badge';
 import { ListItem } from '../../../shared/components/list-item/list-item';
 import { Panel } from '../../../shared/components/panel/panel';
 import { ViewAllLink } from '../../../shared/components/view-all-link/view-all-link';
-import { AVATAR_TONES, Tone } from '../../../shared/tone';
-
-export type AppointmentStatus = 'confirmed' | 'pending' | 'scheduled' | 'completed' | 'cancelled';
+import { AVATAR_TONES } from '../../../shared/tone';
 
 export interface UpcomingAppointment {
   id: number;
@@ -16,14 +15,6 @@ export interface UpcomingAppointment {
   time: Date;
   status: AppointmentStatus;
 }
-
-const STATUS: Record<AppointmentStatus, { label: string; tone: Tone }> = {
-  confirmed: { label: 'Confirmed', tone: 'green' },
-  pending: { label: 'Pending', tone: 'blue' },
-  scheduled: { label: 'Scheduled', tone: 'purple' },
-  completed: { label: 'Completed', tone: 'gray' },
-  cancelled: { label: 'Cancelled', tone: 'red' },
-};
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,7 +26,7 @@ const STATUS: Record<AppointmentStatus, { label: string; tone: Tone }> = {
 export class UpcomingAppointments {
   readonly appointments = input.required<UpcomingAppointment[]>();
 
-  protected readonly status = STATUS;
+  protected readonly status = APPOINTMENT_STATUS;
   protected readonly avatarTones = AVATAR_TONES;
   protected readonly calendarIcon = matCalendarMonthRound;
 

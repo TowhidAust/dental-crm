@@ -1,0 +1,100 @@
+<app-modal
+  #modal
+  size="md"
+  title="Appointment Details"
+  subtitle="Patient, visit and payment information"
+  [icon]="icons.title"
+  (closed)="closed.emit()"
+>
+  <div class="space-y-4">
+    <section
+      aria-label="Patient"
+      class="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-blue-50 p-4 dark:bg-blue-500/10"
+    >
+      <app-avatar [name]="appointment().patientName" tone="blue" class="size-14! text-lg" />
+      <div class="min-w-0 flex-1">
+        <h3 class="text-lg font-semibold break-words">{{ appointment().patientName }}</h3>
+        <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+          <span>Patient ID: {{ appointment().patientId }}</span>
+          <a
+            [href]="phoneLink()"
+            class="flex items-center gap-1.5 whitespace-nowrap hover:text-content hover:underline"
+          >
+            <ng-icon [svg]="icons.phone" size="16" class="block" aria-hidden="true" />
+            {{ appointment().phone }}
+          </a>
+        </div>
+      </div>
+      <app-badge [tone]="status().tone">{{ status().label }}</app-badge>
+    </section>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      @for (card of cards(); track card.title) {
+        <section
+          [attr.aria-label]="card.title"
+          class="rounded-xl border border-line px-4 pt-4 pb-1"
+        >
+          <h3 class="mb-1 flex items-center gap-2 font-semibold">
+            <ng-icon
+              [svg]="card.icon"
+              size="20"
+              class="block text-blue-600! dark:text-blue-400!"
+              aria-hidden="true"
+            />
+            {{ card.title }}
+          </h3>
+          <dl class="divide-y divide-line text-sm">
+            @for (row of card.rows; track row.label) {
+              <div class="flex justify-between gap-4 py-2.5">
+                <dt class="shrink-0 text-muted">{{ row.label }}</dt>
+                <dd class="min-w-0 text-right font-medium break-words">{{ row.value }}</dd>
+              </div>
+            }
+          </dl>
+        </section>
+      }
+    </div>
+
+    <section aria-label="Medical information" class="rounded-xl border border-line p-4">
+      <h3 class="mb-3 flex items-center gap-2 font-semibold">
+        <ng-icon
+          [svg]="icons.medical"
+          size="20"
+          class="block text-blue-600! dark:text-blue-400!"
+          aria-hidden="true"
+        />
+        Medical Information
+      </h3>
+      <dl class="grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2">
+        <div>
+          <dt class="mb-1.5 text-muted">Main problem</dt>
+          <dd class="font-medium">{{ appointment().problem || 'Not given' }}</dd>
+        </div>
+        <div>
+          <dt class="mb-1.5 text-muted">Medical conditions</dt>
+          <dd class="flex flex-wrap gap-2 font-medium">
+            @for (alert of appointment().medicalAlerts; track alert) {
+              <app-badge tone="red">{{ alert }}</app-badge>
+            } @empty {
+              None reported
+            }
+          </dd>
+        </div>
+        <div class="sm:col-span-2">
+          <dt class="mb-1.5 text-muted">Notes</dt>
+          <dd class="break-words whitespace-pre-line">{{ appointment().notes || 'No notes' }}</dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+
+  <div modalFooter class="flex justify-end border-t border-line px-4 py-3.5 sm:px-6">
+    <button
+      type="button"
+      (click)="modal.close()"
+      class="cursor-pointer rounded-xl border border-line bg-field px-5 py-2.5 text-sm font-semibold hover:bg-hover"
+    >
+      Close
+    </button>
+  </div>
+</app-modal>

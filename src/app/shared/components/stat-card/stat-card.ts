@@ -5,6 +5,17 @@ import { matArrowDownwardRound, matArrowUpwardRound } from '@ng-icons/material-i
 
 export type StatCardTone = 'blue' | 'green' | 'purple' | 'orange';
 
+/** The values for one card, for pages that list several. */
+export interface StatCardData {
+  label: string;
+  value: number;
+  icon: string;
+  tone: StatCardTone;
+  /** Percent change from the previous period. */
+  change: number;
+  prefix?: string;
+}
+
 /** Tailwind classes are written out in full so Tailwind can find them. */
 const TONES: Record<StatCardTone, string> = {
   blue: 'bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300',
