@@ -1,4 +1,4 @@
-import { AppointmentStatus } from '../../shared/appointment-status';
+import { AppointmentStatus, isFinished } from '../../shared/appointment-status';
 import { Booking } from './book-appointment/booking';
 
 /** What was filled in when booking, apart from who, what and when. */
@@ -13,9 +13,13 @@ export interface Appointment extends VisitDetails {
   treatment: string;
   time: Date;
   status: AppointmentStatus;
+  /** When the patient arrived. */
+  checkedInAt?: Date;
+  /** Why it was cancelled. */
+  cancelReason?: string;
 }
 
-/** Still to take place: neither completed nor cancelled. */
+/** Still to take place or under way: not completed, cancelled or a no-show. */
 export function isUpcoming(appointment: Pick<Appointment, 'status'>): boolean {
-  return appointment.status !== 'completed' && appointment.status !== 'cancelled';
+  return !isFinished(appointment.status);
 }

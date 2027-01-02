@@ -46,8 +46,9 @@
       [appointments]="appointments()"
       [counts]="counts()"
       [dateRange]="dateRange"
-      (view)="viewing.set($event)"
-      (edit)="editing.set($event)"
+      [dentists]="dentistOptions"
+      [services]="serviceOptions"
+      (action)="act($event)"
       class="min-w-0"
     />
     <app-today-schedule [appointments]="todaySchedule()" class="min-w-0" />
@@ -75,4 +76,29 @@
     (updated)="updateAppointment($event)"
     (closed)="editing.set(undefined)"
   />
+}
+
+@if (cancelling(); as appointment) {
+  <app-cancel-appointment
+    [appointment]="appointment"
+    (cancelled)="cancel(appointment, $event)"
+    (closed)="cancelling.set(undefined)"
+  />
+}
+
+@if (markingNoShow(); as appointment) {
+  <app-confirm-dialog
+    title="Mark as No-show?"
+    subtitle="For a patient who did not come"
+    [icon]="icons.noShow"
+    confirmLabel="Mark No-show"
+    [danger]="true"
+    (confirmed)="updateAppointment({ ...appointment, status: 'no-show' })"
+    (closed)="markingNoShow.set(undefined)"
+  >
+    <p class="text-sm">
+      <span class="font-semibold">{{ appointment.patientName }}</span> did not arrive for
+      {{ appointment.treatment }}. The slot is freed and the visit is not charged.
+    </p>
+  </app-confirm-dialog>
 }

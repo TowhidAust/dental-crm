@@ -355,7 +355,7 @@
               @if (editing()) {
                 <fieldset>
                   <legend class="label">Status</legend>
-                  <div class="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                  <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     @for (status of statuses; track status.id) {
                       <label class="choice relative">
                         <input type="radio" formControlName="status" [value]="status.id" />

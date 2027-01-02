@@ -410,7 +410,7 @@ export class BookAppointment implements OnInit {
       return [];
     }
     const others = this.appointments().filter(
-      (a) => a.id !== editing?.id && a.status !== 'cancelled',
+      (a) => a.id !== editing?.id && a.status !== 'cancelled' && a.status !== 'no-show',
     );
     return DENTISTS.filter(
       (dentist) =>

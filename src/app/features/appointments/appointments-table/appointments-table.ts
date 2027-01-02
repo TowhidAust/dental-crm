@@ -13,38 +13,57 @@ import {
 } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
 import { matEditOutline, matVisibilityOutline } from '@ng-icons/material-icons/outline';
-import { matEventRound, matMoreHorizRound } from '@ng-icons/material-icons/round';
+import {
+  matEventRound,
+  matFilterAltOffRound,
+  matMedicalServicesRound,
+  matPersonRound,
+} from '@ng-icons/material-icons/round';
 import { APPOINTMENT_STATUS } from '../../../shared/appointment-status';
 import { Avatar } from '../../../shared/components/avatar/avatar';
 import { Badge } from '../../../shared/components/badge/badge';
 import { DateRangeButton } from '../../../shared/components/date-range-button/date-range-button';
+import { Menu } from '../../../shared/components/menu/menu';
 import { Pagination } from '../../../shared/components/pagination/pagination';
+import { SearchInput } from '../../../shared/components/search-input/search-input';
+import { FilterOption, SelectFilter } from '../../../shared/components/select-filter/select-filter';
 import { AVATAR_TONES } from '../../../shared/tone';
 import { Appointment, isUpcoming } from '../appointment';
+import { AppointmentAction, AppointmentActionEvent, appointmentMenu } from '../appointment-actions';
 
-export type AppointmentFilter = 'all' | 'upcoming' | 'completed' | 'cancelled';
+export type AppointmentFilter = 'all' | 'upcoming' | 'completed' | 'cancelled' | 'no-show';
 
 /** How many appointments each filter has in the date range. */
 export type AppointmentCounts = Record<AppointmentFilter, number>;
 
 const FILTERS: { id: AppointmentFilter; label: string }[] = [
-  { id: 'all', label: 'All Appointments' },
+  { id: 'all', label: 'All' },
   { id: 'upcoming', label: 'Upcoming' },
   { id: 'completed', label: 'Completed' },
   { id: 'cancelled', label: 'Cancelled' },
+  { id: 'no-show', label: 'No-show' },
 ];
 
-/** Row buttons. More actions does nothing yet. */
-const ACTIONS = [
+/** Row buttons; the rest are in the More actions menu. */
+const ACTIONS: { id: AppointmentAction; label: string; icon: string }[] = [
   { id: 'view', label: 'View', icon: matVisibilityOutline },
   { id: 'edit', label: 'Edit', icon: matEditOutline },
-  { id: 'more', label: 'More actions', icon: matMoreHorizRound },
 ];
 
 /** The appointments list, with buttons to filter it by status. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Avatar, Badge, DatePipe, DateRangeButton, NgIcon, Pagination],
+  imports: [
+    Avatar,
+    Badge,
+    DatePipe,
+    DateRangeButton,
+    Menu,
+    NgIcon,
+    Pagination,
+    SearchInput,
+    SelectFilter,
+  ],
   selector: 'app-appointments-table',
   host: { class: 'block' },
   templateUrl: './appointments-table.html',
@@ -53,14 +72,30 @@ export class AppointmentsTable {
   readonly appointments = input.required<Appointment[]>();
   readonly counts = input.required<AppointmentCounts>();
   readonly dateRange = input.required<string>();
+  /** Choices for the dentist filter. */
+  readonly dentists = input.required<FilterOption[]>();
+  /** Choices for the service filter. */
+  readonly services = input.required<FilterOption[]>();
 
-  /** The view button of a row was clicked. */
-  readonly view = output<Appointment>();
-  /** The edit button of a row was clicked. */
-  readonly edit = output<Appointment>();
+  /** A row button or menu item was chosen. */
+  readonly action = output<AppointmentActionEvent>();
 
   protected readonly filters = FILTERS;
   protected readonly filter = signal<AppointmentFilter>('all');
+
+  // Search and filters: shown, but not applied to the list yet.
+  protected readonly search = signal('');
+  protected readonly dentist = signal('');
+  protected readonly service = signal('');
+  protected readonly hasFilters = computed(
+    () => this.search() !== '' || this.dentist() !== '' || this.service() !== '',
+  );
+
+  protected clearFilters(): void {
+    this.search.set('');
+    this.dentist.set('');
+    this.service.set('');
+  }
 
   private readonly filtered = computed(() => {
     const filter = this.filter();
@@ -84,7 +119,10 @@ export class AppointmentsTable {
   });
   protected readonly rows = computed(() => {
     const start = (this.page() - 1) * this.pageSize;
-    return this.filtered().slice(start, start + this.pageSize);
+    const now = new Date();
+    return this.filtered()
+      .slice(start, start + this.pageSize)
+      .map((appointment) => ({ appointment, menu: appointmentMenu(appointment, now) }));
   });
 
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
@@ -98,16 +136,19 @@ export class AppointmentsTable {
     });
   }
 
-  protected act(id: string, appointment: Appointment): void {
-    if (id === 'view') {
-      this.view.emit(appointment);
-    } else if (id === 'edit') {
-      this.edit.emit(appointment);
-    }
+  protected act(action: string, appointment: Appointment): void {
+    this.action.emit({ action: action as AppointmentAction, appointment });
   }
 
   protected readonly actions = ACTIONS;
+  protected readonly actionButton =
+    'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line text-content hover:bg-hover @min-[58rem]:size-9';
   protected readonly status = APPOINTMENT_STATUS;
   protected readonly avatarTones = AVATAR_TONES;
   protected readonly calendarIcon = matEventRound;
+  protected readonly filterIcons = {
+    dentist: matPersonRound,
+    service: matMedicalServicesRound,
+    clear: matFilterAltOffRound,
+  };
 }

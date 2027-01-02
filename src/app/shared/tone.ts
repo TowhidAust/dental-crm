@@ -1,5 +1,5 @@
 /** Colour names shared by badges, avatars and other tinted elements. */
-export type Tone = 'blue' | 'green' | 'purple' | 'orange' | 'red' | 'gray';
+export type Tone = 'blue' | 'green' | 'purple' | 'orange' | 'red' | 'gray' | 'teal' | 'pink';
 
 /** Soft background with strong text. Written out in full so Tailwind can find them. */
 export const TONE_CLASSES: Record<Tone, string> = {
@@ -9,6 +9,8 @@ export const TONE_CLASSES: Record<Tone, string> = {
   orange: 'bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300',
   red: 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300',
   gray: 'bg-slate-100 text-slate-700 dark:bg-slate-500/15 dark:text-slate-300',
+  teal: 'bg-teal-100 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300',
+  pink: 'bg-pink-100 text-pink-700 dark:bg-pink-500/15 dark:text-pink-300',
 };
 
 /** Solid fill, e.g. for bars. */
@@ -19,6 +21,8 @@ export const TONE_FILL: Record<Tone, string> = {
   orange: 'bg-orange-500',
   red: 'bg-red-500',
   gray: 'bg-slate-400',
+  teal: 'bg-teal-500',
+  pink: 'bg-pink-500',
 };
 
 /** Avatar colours to cycle through by row, so neighbouring rows always differ. */

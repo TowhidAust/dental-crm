@@ -34,7 +34,7 @@ let nextId = 0;
       #dialog
       [attr.aria-labelledby]="titleId"
       (close)="closed.emit()"
-      [class]="size() === 'md' ? 'max-w-3xl' : 'max-w-5xl'"
+      [class]="widths[size()]"
       class="m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface text-content shadow-2xl backdrop:bg-slate-950/60 open:flex"
     >
       <header class="flex items-center gap-4 border-b border-line px-4 py-4 sm:px-6">
@@ -73,7 +73,7 @@ export class Modal {
   readonly subtitle = input('');
   /** SVG of an icon shown before the title. */
   readonly icon = input<string>();
-  readonly size = input<'md' | 'lg'>('lg');
+  readonly size = input<'sm' | 'md' | 'lg'>('lg');
   /** The dialog has closed, by whatever means. */
   readonly closed = output<void>();
 
@@ -81,6 +81,7 @@ export class Modal {
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
 
   protected readonly titleId = `modal-title-${nextId++}`;
+  protected readonly widths = { sm: 'max-w-md', md: 'max-w-3xl', lg: 'max-w-5xl' };
   protected readonly closeIcon = matCloseRound;
 
   constructor() {

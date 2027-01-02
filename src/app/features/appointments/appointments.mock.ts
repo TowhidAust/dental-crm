@@ -20,7 +20,7 @@ export const APPOINTMENT_STATS: StatCardData[] = [
     tone: 'blue',
     change: 12,
   },
-  { label: 'Completed', value: 210, icon: matCheckCircleRound, tone: 'green', change: 10 },
+  { label: 'Completed', value: 205, icon: matCheckCircleRound, tone: 'green', change: 10 },
   { label: 'Pending', value: 28, icon: matScheduleRound, tone: 'orange', change: 5 },
   { label: 'Cancelled', value: 7, icon: matCloseRound, tone: 'purple', change: -2 },
 ];
@@ -29,8 +29,9 @@ export const APPOINTMENT_STATS: StatCardData[] = [
 export const APPOINTMENT_COUNTS: AppointmentCounts = {
   all: 245,
   upcoming: 120,
-  completed: 210,
+  completed: 205,
   cancelled: 7,
+  'no-show': 5,
 };
 
 /** The columns of the table. The remaining details are made up in withDetails. */
@@ -117,7 +118,7 @@ const SAMPLE_APPOINTMENTS: SampleAppointment[] = [
 
 /**
  * Repeats the sample patients over the rest of the month, nine a day, to reach 245 rows:
- * 210 completed, 7 cancelled and 28 upcoming, counting the sample rows.
+ * 205 completed, 7 cancelled, 5 no-shows and 28 upcoming, counting the sample rows.
  */
 function earlierAppointments(): SampleAppointment[] {
   return Array.from({ length: 236 }, (_, i) => {
@@ -127,6 +128,8 @@ function earlierAppointments(): SampleAppointment[] {
       status = (['confirmed', 'pending', 'scheduled'] as const)[i % 3];
     } else if (i % 40 === 39) {
       status = 'cancelled';
+    } else if (i % 40 === 19) {
+      status = 'no-show';
     }
     return {
       id: SAMPLE_APPOINTMENTS.length + i + 1,

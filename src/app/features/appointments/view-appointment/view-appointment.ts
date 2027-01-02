@@ -53,6 +53,10 @@ export class ViewAppointment {
           { label: 'Time', value: formatDate(a.time, 'hh:mm a', this.locale) },
           { label: 'Serial no.', value: String(a.serial) },
           { label: 'Visit type', value: labelOf(VISIT_TYPES, a.visitType) },
+          ...(a.checkedInAt
+            ? [{ label: 'Checked in', value: formatDate(a.checkedInAt, 'hh:mm a', this.locale) }]
+            : []),
+          ...(a.cancelReason ? [{ label: 'Cancel reason', value: a.cancelReason }] : []),
         ],
       },
       {
@@ -85,7 +89,7 @@ function paymentText({ paymentMethod, status }: Appointment): string {
   if (paymentMethod !== 'clinic') {
     return `Paid by ${labelOf(PAYMENT_METHODS, paymentMethod)}`;
   }
-  if (status === 'cancelled') {
+  if (status === 'cancelled' || status === 'no-show') {
     return 'Not collected';
   }
   return status === 'completed' ? 'Paid at clinic' : 'Due at clinic';

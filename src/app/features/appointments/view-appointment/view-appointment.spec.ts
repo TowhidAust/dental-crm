@@ -20,6 +20,7 @@ describe('ViewAppointment', () => {
     ['scheduled', 'Due at clinic'],
     ['completed', 'Paid at clinic'],
     ['cancelled', 'Not collected'],
+    ['no-show', 'Not collected'],
   ] as const)('should describe a clinic payment when %s', async (status, text) => {
     const content = await render({ status, paymentMethod: 'clinic', transactionId: '' });
     expect(content).toContain(text);
