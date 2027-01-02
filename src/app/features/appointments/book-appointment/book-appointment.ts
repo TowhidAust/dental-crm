@@ -90,6 +90,8 @@ export class BookAppointment implements OnInit {
   readonly appointments = input.required<Appointment[]>();
   /** The appointment to edit. Leave out to book a new one. */
   readonly editing = input<Appointment>();
+  /** The id of a patient to choose at the start, when booking from their record. */
+  readonly patient = input<string>();
   /** A confirmed booking. A new patient has an empty id. */
   readonly booked = output<Booking>();
   /** The edited appointment, when saved. */
@@ -271,6 +273,10 @@ export class BookAppointment implements OnInit {
     if (appointment) {
       this.fill(appointment);
     } else {
+      const patient = this.patient();
+      if (patient) {
+        this.schedule.controls.patientId.setValue(patient);
+      }
       this.selectFirstOpening();
     }
   }

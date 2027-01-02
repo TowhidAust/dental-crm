@@ -1,0 +1,203 @@
+<section
+  aria-label="Patients list"
+  class="@container flex h-full flex-col rounded-2xl border border-line bg-surface shadow-sm"
+>
+  <div class="border-b border-line px-4 sm:px-5">
+    <div
+      role="group"
+      aria-label="Filter by status"
+      class="-mb-px flex gap-4 overflow-x-auto @min-[58rem]:gap-6"
+    >
+      @for (item of filters; track item.id) {
+        <button
+          type="button"
+          [attr.aria-pressed]="filter() === item.id"
+          (click)="filter.set(item.id)"
+          class="flex shrink-0 cursor-pointer items-center gap-2 border-b-2 py-4 text-sm font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600"
+          [class]="
+            filter() === item.id
+              ? 'border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400'
+              : 'border-transparent text-muted hover:text-content'
+          "
+        >
+          {{ item.label }}
+          <app-badge [tone]="filter() === item.id ? 'blue' : 'gray'">
+            {{ counts()[item.id] }}
+          </app-badge>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="p-4 sm:p-5">
+    <!--
+      Search and filters. Narrow: search on its own line, the two filters side by side below.
+      Wide: all in one row.
+    -->
+    <div
+      class="mb-4 grid grid-cols-1 gap-3 @min-[30rem]:grid-cols-2"
+      [class]="
+        hasFilters()
+          ? '@min-[44rem]:grid-cols-[minmax(0,1fr)_11rem_11rem_auto]'
+          : '@min-[44rem]:grid-cols-[minmax(0,1fr)_11rem_11rem]'
+      "
+    >
+      <app-search-input
+        [(value)]="search"
+        label="Search patients by name, phone or patient ID"
+        placeholder="Name, phone or patient ID"
+        class="@min-[30rem]:col-span-2 @min-[44rem]:col-span-1"
+      />
+      <app-select-filter
+        [(value)]="gender"
+        [options]="genders"
+        [icon]="filterIcons.gender"
+        label="Gender"
+        allLabel="All Genders"
+      />
+      <app-select-filter
+        [(value)]="dentist"
+        [options]="dentists()"
+        [icon]="filterIcons.dentist"
+        label="Dentist"
+        allLabel="All Dentists"
+      />
+      @if (hasFilters()) {
+        <button
+          type="button"
+          (click)="clearFilters()"
+          class="flex cursor-pointer items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold text-blue-600 h-9 hover:bg-hover @min-[30rem]:col-span-2 @min-[44rem]:col-span-1 @min-[44rem]:h-11 dark:text-blue-400"
+        >
+          <ng-icon [svg]="filterIcons.clear" size="18" class="block" aria-hidden="true" />
+          Clear
+        </button>
+      }
+    </div>
+
+    <!-- Room for the header and five rows; the rest scrolls. Also scrolls sideways when narrow. -->
+    <div
+      #scroller
+      class="h-102 overflow-auto"
+      tabindex="0"
+      role="region"
+      aria-label="Patients table"
+    >
+      <table
+        class="w-full min-w-220 text-left text-sm [&_:is(td,th)]:px-1.5 @min-[58rem]:[&_:is(td,th)]:px-4"
+      >
+        <thead class="sticky top-0 z-10 bg-surface text-content [&_th]:bg-field">
+          <tr>
+            <th scope="col" class="rounded-l-lg py-3 font-semibold">Patient</th>
+            <th scope="col" class="py-3 font-semibold">Phone</th>
+            <th scope="col" class="py-3 font-semibold">Age / Gender</th>
+            <th scope="col" class="py-3 font-semibold">Last Visit</th>
+            <th scope="col" class="py-3 font-semibold">Next Appointment</th>
+            <th scope="col" class="py-3 text-right font-semibold">Due</th>
+            <th scope="col" class="py-3 font-semibold">Status</th>
+            <th scope="col" class="rounded-r-lg py-3 font-semibold">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          @for (row of rows(); track row.patient.id) {
+            @let patient = row.patient;
+            <tr>
+              <td class="py-3">
+                <div class="flex items-center gap-3">
+                  <app-avatar [name]="patient.name" [tone]="avatarTone(patient)" />
+                  <div class="whitespace-nowrap">
+                    <p class="flex items-center gap-1.5 font-semibold text-content">
+                      {{ patient.name }}
+                      @if (patient.medicalAlerts.length) {
+                        <span
+                          class="text-red-600 dark:text-red-400"
+                          role="img"
+                          [attr.aria-label]="'Medical alerts: ' + patient.medicalAlerts.join(', ')"
+                          [title]="'Medical alerts: ' + patient.medicalAlerts.join(', ')"
+                        >
+                          <ng-icon [svg]="alertIcon" size="16" class="block" aria-hidden="true" />
+                        </span>
+                      }
+                    </p>
+                    <p class="text-muted">{{ patient.id }}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 whitespace-nowrap text-content">{{ patient.phone }}</td>
+              <td class="py-3 whitespace-nowrap">
+                <span class="block font-medium text-content">
+                  {{ row.age === undefined ? '—' : row.age + ' yrs' }}
+                </span>
+                <span class="block text-muted">
+                  {{ patient.gender ? genderLabel[patient.gender] : '—' }}
+                </span>
+              </td>
+              <td class="py-3 whitespace-nowrap text-content">
+                @if (patient.lastVisit; as lastVisit) {
+                  <time [attr.datetime]="lastVisit.toISOString()">
+                    {{ lastVisit | date: 'MMM d, y' }}
+                  </time>
+                } @else {
+                  <span class="text-muted">—</span>
+                }
+              </td>
+              <td class="py-3 whitespace-nowrap text-content">
+                @if (patient.nextAppointment; as next) {
+                  <time [attr.datetime]="next.toISOString()">
+                    <span class="block font-medium">{{ next | date: 'MMM d, y' }}</span>
+                    <span class="block text-muted">{{ next | date: 'hh:mm a' }}</span>
+                  </time>
+                } @else {
+                  <span class="text-muted">—</span>
+                }
+              </td>
+              <td
+                class="py-3 text-right font-semibold whitespace-nowrap"
+                [class]="patient.balanceDue > 0 ? 'text-red-600 dark:text-red-400' : 'text-muted'"
+              >
+                ৳ {{ patient.balanceDue | number }}
+              </td>
+              <td class="py-3">
+                <app-badge [tone]="status[row.status].tone">
+                  {{ status[row.status].label }}
+                </app-badge>
+              </td>
+              <td class="py-3">
+                <div class="flex gap-1 @min-[58rem]:gap-2">
+                  @for (action of actions; track action.id) {
+                    <button
+                      type="button"
+                      disabled
+                      [attr.aria-label]="action.label + ': ' + patient.name"
+                      [title]="action.label + ' (coming soon)'"
+                      [class]="actionButton"
+                    >
+                      <ng-icon [svg]="action.icon" size="18" class="block" aria-hidden="true" />
+                    </button>
+                  }
+                  <app-menu
+                    [label]="'More actions: ' + patient.name"
+                    [groups]="row.menu"
+                    [triggerClass]="actionButton"
+                    (selected)="act($event, patient)"
+                  />
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8" class="py-8 text-center text-muted">No patients found.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <app-pagination
+    [(page)]="page"
+    [pageSize]="pageSize"
+    [total]="total()"
+    label="Patient pages"
+    class="mt-auto border-t border-line px-4 py-4 sm:px-5"
+  />
+</section>
